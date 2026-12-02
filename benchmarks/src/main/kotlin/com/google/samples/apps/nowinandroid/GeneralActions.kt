@@ -54,6 +54,18 @@ fun MacrobenchmarkScope.allowNotifications() {
 fun MacrobenchmarkScope.startActivityAndAllowNotifications() {
     startActivityAndWait()
     allowNotifications()
+    skipAppOnboarding()
+}
+
+/**
+ * Taps Skip on the first-launch app onboarding when it is showing, so the benchmark reaches the
+ * app. Does nothing once the onboarding has been completed.
+ */
+fun MacrobenchmarkScope.skipAppOnboarding() {
+    val skipSelector = By.res("appOnboarding:skip")
+    val skip = device.wait(Until.findObject(skipSelector), 1_000) ?: return
+    skip.click()
+    device.wait(Until.gone(skipSelector), 5_000)
 }
 
 /**

@@ -50,6 +50,8 @@ sealed interface MainActivityUiState {
     data class Success(val userData: UserData) : MainActivityUiState {
         override val shouldDisableDynamicTheming = !userData.useDynamicColor
 
+        override val shouldShowAppOnboarding: Boolean = !userData.hasCompletedAppOnboarding
+
         override val shouldUseAndroidTheme: Boolean = when (userData.themeBrand) {
             ThemeBrand.DEFAULT -> false
             ThemeBrand.ANDROID -> true
@@ -67,6 +69,12 @@ sealed interface MainActivityUiState {
      * Returns `true` if the state wasn't loaded yet and it should keep showing the splash screen.
      */
     fun shouldKeepSplashScreen() = this is Loading
+
+    /**
+     * Returns `true` if the first-launch app onboarding should be shown instead of the app. It is
+     * `false` while the state is loading, so the splash screen covers the wait.
+     */
+    val shouldShowAppOnboarding: Boolean get() = false
 
     /**
      * Returns `true` if the dynamic color is disabled.
