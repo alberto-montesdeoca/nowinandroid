@@ -56,6 +56,7 @@ class NiaPreferencesDataSource @Inject constructor(
                 },
                 useDynamicColor = it.useDynamicColor,
                 shouldHideOnboarding = it.shouldHideOnboarding,
+                hasCompletedAppOnboarding = it.hasCompletedAppOnboarding,
             )
         }
 
@@ -189,6 +190,18 @@ class NiaPreferencesDataSource @Inject constructor(
     suspend fun setShouldHideOnboarding(shouldHideOnboarding: Boolean) {
         userPreferences.updateData {
             it.copy { this.shouldHideOnboarding = shouldHideOnboarding }
+        }
+    }
+
+    suspend fun setHasCompletedAppOnboarding(hasCompletedAppOnboarding: Boolean) {
+        // On an IO failure the flag stays false, so the app onboarding shows again and the user
+        // can complete or skip it once more.
+        try {
+            userPreferences.updateData {
+                it.copy { this.hasCompletedAppOnboarding = hasCompletedAppOnboarding }
+            }
+        } catch (ioException: IOException) {
+            Log.e("NiaPreferences", "Failed to update user preferences", ioException)
         }
     }
 }

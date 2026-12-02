@@ -66,6 +66,7 @@ class OfflineFirstUserDataRepositoryTest {
                     darkThemeConfig = DarkThemeConfig.FOLLOW_SYSTEM,
                     useDynamicColor = false,
                     shouldHideOnboarding = false,
+                    hasCompletedAppOnboarding = false,
                 ),
                 subject.userData.first(),
             )
@@ -255,5 +256,14 @@ class OfflineFirstUserDataRepositoryTest {
 
             subject.setFollowedTopicIds(emptySet())
             assertFalse(subject.userData.first().shouldHideOnboarding)
+        }
+
+    @Test
+    fun offlineFirstUserDataRepository_set_has_completed_app_onboarding_delegates_to_nia_preferences() =
+        testScope.runTest {
+            subject.setHasCompletedAppOnboarding(true)
+
+            assertTrue(subject.userData.first().hasCompletedAppOnboarding)
+            assertTrue(niaPreferencesDataSource.userData.first().hasCompletedAppOnboarding)
         }
 }

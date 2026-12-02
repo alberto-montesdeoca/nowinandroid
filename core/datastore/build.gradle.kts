@@ -25,6 +25,12 @@ android {
         consumerProguardFiles("consumer-proguard-rules.pro")
     }
     namespace = "com.google.samples.apps.nowinandroid.core.datastore"
+    testOptions {
+        unitTests {
+            // The datasource logs IO failures with android.util.Log, which the JVM tests stub out.
+            isReturnDefaultValues = true
+        }
+    }
 }
 
 dependencies {

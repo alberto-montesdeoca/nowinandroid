@@ -34,6 +34,7 @@ import com.google.samples.apps.nowinandroid.foryou.forYouScrollFeedDownUp
 import com.google.samples.apps.nowinandroid.foryou.forYouSelectTopics
 import com.google.samples.apps.nowinandroid.foryou.forYouWaitForContent
 import com.google.samples.apps.nowinandroid.foryou.setAppTheme
+import com.google.samples.apps.nowinandroid.skipAppOnboarding
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,6 +69,7 @@ class ScrollTopicListPowerMetricsBenchmark {
                 pressHome()
                 startActivityAndWait()
                 allowNotifications()
+                skipAppOnboarding()
                 // Navigate to Settings
                 device.findObject(By.desc("Settings")).click()
                 device.waitForIdle()

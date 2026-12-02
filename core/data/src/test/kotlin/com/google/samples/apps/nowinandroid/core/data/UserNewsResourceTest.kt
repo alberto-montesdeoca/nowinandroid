@@ -73,6 +73,7 @@ class UserNewsResourceTest {
             darkThemeConfig = FOLLOW_SYSTEM,
             useDynamicColor = false,
             shouldHideOnboarding = true,
+            hasCompletedAppOnboarding = true,
         )
 
         val userNewsResource = UserNewsResource(newsResource1, userData)

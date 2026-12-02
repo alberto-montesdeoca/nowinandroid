@@ -17,6 +17,10 @@ graph TB
       direction TB
       :feature:settings:impl[impl]:::android-library
     end
+    subgraph :feature:onboarding
+      direction TB
+      :feature:onboarding:impl[impl]:::android-library
+    end
     subgraph :feature:foryou
       direction TB
       :feature:foryou:api[api]:::android-library
@@ -72,6 +76,7 @@ graph TB
   :app -.-> :core:data
   :app -.-> :core:designsystem
   :app -.-> :core:model
+  :app -.-> :core:notifications
   :app -.-> :core:ui
   :app -.-> :feature:bookmarks:api
   :app -.-> :feature:bookmarks:impl
@@ -79,6 +84,7 @@ graph TB
   :app -.-> :feature:foryou:impl
   :app -.-> :feature:interests:api
   :app -.-> :feature:interests:impl
+  :app -.-> :feature:onboarding:impl
   :app -.-> :feature:search:api
   :app -.-> :feature:search:impl
   :app -.-> :feature:settings:impl
@@ -124,6 +130,9 @@ graph TB
   :feature:interests:impl -.-> :core:ui
   :feature:interests:impl -.-> :feature:interests:api
   :feature:interests:impl -.-> :feature:topic:api
+  :feature:onboarding:impl -.-> :core:data
+  :feature:onboarding:impl -.-> :core:designsystem
+  :feature:onboarding:impl -.-> :core:ui
   :feature:search:api -.-> :core:domain
   :feature:search:api --> :core:navigation
   :feature:search:impl -.-> :core:designsystem
