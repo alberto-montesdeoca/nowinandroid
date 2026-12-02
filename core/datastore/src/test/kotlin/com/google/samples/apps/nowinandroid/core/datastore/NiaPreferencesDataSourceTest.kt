@@ -16,13 +16,16 @@
 
 package com.google.samples.apps.nowinandroid.core.datastore
 
+import androidx.datastore.core.DataStore
 import com.google.samples.apps.nowinandroid.core.datastore.test.InMemoryDataStore
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -86,4 +89,53 @@ class NiaPreferencesDataSourceTest {
         subject.setDynamicColorPreference(true)
         assertTrue(subject.userData.first().useDynamicColor)
     }
+
+    @Test
+    fun hasCompletedAppOnboardingIsFalseByDefault() = testScope.runTest {
+        assertFalse(subject.userData.first().hasCompletedAppOnboarding)
+    }
+
+    @Test
+    fun hasCompletedAppOnboardingIsTrueWhenSet() = testScope.runTest {
+        subject.setHasCompletedAppOnboarding(true)
+        assertTrue(subject.userData.first().hasCompletedAppOnboarding)
+    }
+
+    @Test
+    fun hasCompletedAppOnboardingIsFalseWhenSetBackToFalse() = testScope.runTest {
+        subject.setHasCompletedAppOnboarding(true)
+        subject.setHasCompletedAppOnboarding(false)
+        assertFalse(subject.userData.first().hasCompletedAppOnboarding)
+    }
+
+    @Test
+    fun hasCompletedAppOnboarding_unfollowsAllTopics_isUnchanged() = testScope.runTest {
+        subject.setFollowedTopicIds(setOf("1", "2"))
+        subject.setHasCompletedAppOnboarding(true)
+
+        subject.setFollowedTopicIds(emptySet())
+
+        assertTrue(subject.userData.first().hasCompletedAppOnboarding)
+    }
+
+    @Test
+    fun hasCompletedAppOnboarding_ioFailure_staysFalseAndDoesNotThrow() = testScope.runTest {
+        val failingSubject = NiaPreferencesDataSource(FailingDataStore())
+
+        failingSubject.setHasCompletedAppOnboarding(true)
+
+        assertFalse(failingSubject.userData.first().hasCompletedAppOnboarding)
+    }
+}
+
+/**
+ * A [DataStore] that reads the default preferences and fails every write with an [IOException].
+ */
+private class FailingDataStore : DataStore<UserPreferences> {
+    override val data: Flow<UserPreferences> =
+        InMemoryDataStore(UserPreferences.getDefaultInstance()).data
+
+    override suspend fun updateData(
+        transform: suspend (t: UserPreferences) -> UserPreferences,
+    ): UserPreferences = throw IOException("Disk full")
 }
