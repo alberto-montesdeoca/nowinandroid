@@ -194,6 +194,8 @@ class NiaPreferencesDataSource @Inject constructor(
     }
 
     suspend fun setHasCompletedAppOnboarding(hasCompletedAppOnboarding: Boolean) {
+        // On an IO failure the flag stays false, so the app onboarding shows again and the user
+        // can complete or skip it once more.
         try {
             userPreferences.updateData {
                 it.copy { this.hasCompletedAppOnboarding = hasCompletedAppOnboarding }

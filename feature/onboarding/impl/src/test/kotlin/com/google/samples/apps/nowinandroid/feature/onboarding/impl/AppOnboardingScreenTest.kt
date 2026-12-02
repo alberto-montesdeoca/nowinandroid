@@ -59,7 +59,11 @@ class AppOnboardingScreenTest {
         }
     }
 
-    private fun string(@StringRes id: Int): String = composeTestRule.activity.getString(id)
+    private fun string(@StringRes id: Int, vararg formatArgs: Any): String =
+        composeTestRule.activity.getString(id, *formatArgs)
+
+    private fun pageIndicator(page: Int): String =
+        string(R.string.feature_onboarding_impl_page_indicator_description, page, 3)
 
     private fun clickNext() {
         composeTestRule.onNodeWithText(string(R.string.feature_onboarding_impl_next)).performClick()
@@ -78,7 +82,7 @@ class AppOnboardingScreenTest {
         composeTestRule
             .onNodeWithText(string(R.string.feature_onboarding_impl_page_1_title))
             .assertIsDisplayed()
-        composeTestRule.onNodeWithTag("appOnboarding:skip").assertIsDisplayed()
+        composeTestRule.onNodeWithTag(SKIP_TEST_TAG).assertIsDisplayed()
         composeTestRule
             .onNodeWithText(string(R.string.feature_onboarding_impl_next))
             .assertIsDisplayed()
@@ -105,11 +109,11 @@ class AppOnboardingScreenTest {
 
     @Test
     fun pageIndicator_describesCurrentPage() {
-        composeTestRule.onNodeWithContentDescription("Page 1 of 3").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription(pageIndicator(1)).assertIsDisplayed()
 
         clickNext()
 
-        composeTestRule.onNodeWithContentDescription("Page 2 of 3").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription(pageIndicator(2)).assertIsDisplayed()
     }
 
     @Test
@@ -135,7 +139,7 @@ class AppOnboardingScreenTest {
         composeTestRule
             .onNodeWithText(string(R.string.feature_onboarding_impl_get_started))
             .assertIsDisplayed()
-        composeTestRule.onNodeWithTag("appOnboarding:skip").assertDoesNotExist()
+        composeTestRule.onNodeWithTag(SKIP_TEST_TAG).assertDoesNotExist()
         composeTestRule
             .onNodeWithText(string(R.string.feature_onboarding_impl_next))
             .assertDoesNotExist()
@@ -143,7 +147,7 @@ class AppOnboardingScreenTest {
 
     @Test
     fun skip_onFirstPage_invokesOnCompleted() {
-        composeTestRule.onNodeWithTag("appOnboarding:skip").performClick()
+        composeTestRule.onNodeWithTag(SKIP_TEST_TAG).performClick()
 
         assertEquals(1, completedCount)
     }
@@ -152,7 +156,7 @@ class AppOnboardingScreenTest {
     fun skip_onSecondPage_invokesOnCompleted() {
         clickNext()
 
-        composeTestRule.onNodeWithTag("appOnboarding:skip").performClick()
+        composeTestRule.onNodeWithTag(SKIP_TEST_TAG).performClick()
 
         assertEquals(1, completedCount)
     }

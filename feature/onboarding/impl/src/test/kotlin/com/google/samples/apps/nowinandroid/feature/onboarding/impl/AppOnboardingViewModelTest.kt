@@ -43,12 +43,9 @@ class AppOnboardingViewModelTest {
     }
 
     @Test
-    fun hasCompletedAppOnboardingIsFalseUntilCompleted() = runTest {
-        assertFalse(userDataRepository.userData.first().hasCompletedAppOnboarding)
-    }
-
-    @Test
     fun onCompleted_setsHasCompletedAppOnboarding() = runTest {
+        assertFalse(userDataRepository.userData.first().hasCompletedAppOnboarding)
+
         viewModel.onCompleted()
 
         assertTrue(userDataRepository.userData.first().hasCompletedAppOnboarding)

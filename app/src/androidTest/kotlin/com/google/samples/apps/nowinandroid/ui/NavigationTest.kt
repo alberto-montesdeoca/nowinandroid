@@ -46,10 +46,10 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.Before
 import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
 import javax.inject.Inject
 import com.google.samples.apps.nowinandroid.feature.bookmarks.api.R as BookmarksR
 import com.google.samples.apps.nowinandroid.feature.foryou.api.R as FeatureForyouR
@@ -76,9 +76,21 @@ class NavigationTest {
     val postNotificationsPermission = GrantPostNotificationsPermissionRule()
 
     /**
-     * Use the primary activity to initialize the app normally.
+     * Mark the app onboarding as completed before the activity launches, so the tests below
+     * start on the main app instead of racing the onboarding.
      */
     @get:Rule(order = 2)
+    val completeAppOnboarding = object : ExternalResource() {
+        override fun before() {
+            hiltRule.inject()
+            runBlocking { userDataRepository.setHasCompletedAppOnboarding(true) }
+        }
+    }
+
+    /**
+     * Use the primary activity to initialize the app normally.
+     */
+    @get:Rule(order = 3)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Inject
@@ -101,13 +113,6 @@ class NavigationTest {
     private val brand by composeTestRule.stringResource(SettingsR.string.feature_settings_impl_brand_android)
     private val ok by composeTestRule.stringResource(SettingsR.string.feature_settings_impl_dismiss_dialog_button_text)
     private val onboardingTitle by composeTestRule.stringResource(OnboardingR.string.feature_onboarding_impl_page_1_title)
-
-    @Before
-    fun setup() {
-        hiltRule.inject()
-        // Mark the app onboarding as completed so the tests below start on the main app.
-        runBlocking { userDataRepository.setHasCompletedAppOnboarding(true) }
-    }
 
     @Test
     fun firstLaunch_showsOnboarding_skipShowsApp_andOnboardingStaysGoneAfterRecreate() {
