@@ -38,6 +38,7 @@ import com.google.samples.apps.nowinandroid.MainActivity
 import com.google.samples.apps.nowinandroid.R
 import com.google.samples.apps.nowinandroid.core.data.repository.NewsRepository
 import com.google.samples.apps.nowinandroid.core.data.repository.TopicsRepository
+import com.google.samples.apps.nowinandroid.core.data.repository.UserDataRepository
 import com.google.samples.apps.nowinandroid.core.model.data.Topic
 import com.google.samples.apps.nowinandroid.core.rules.GrantPostNotificationsPermissionRule
 import com.google.samples.apps.nowinandroid.feature.interests.impl.LIST_PANE_TEST_TAG
@@ -52,6 +53,7 @@ import org.junit.Test
 import javax.inject.Inject
 import com.google.samples.apps.nowinandroid.feature.bookmarks.api.R as BookmarksR
 import com.google.samples.apps.nowinandroid.feature.foryou.api.R as FeatureForyouR
+import com.google.samples.apps.nowinandroid.feature.onboarding.impl.R as OnboardingR
 import com.google.samples.apps.nowinandroid.feature.search.api.R as FeatureSearchR
 import com.google.samples.apps.nowinandroid.feature.settings.impl.R as SettingsR
 
@@ -85,6 +87,9 @@ class NavigationTest {
     @Inject
     lateinit var newsRepository: NewsRepository
 
+    @Inject
+    lateinit var userDataRepository: UserDataRepository
+
     // The strings used for matching in these tests
     private val navigateUp by composeTestRule.stringResource(FeatureForyouR.string.feature_foryou_api_navigate_up)
     private val forYou by composeTestRule.stringResource(FeatureForyouR.string.feature_foryou_api_title)
@@ -95,9 +100,34 @@ class NavigationTest {
     private val settings by composeTestRule.stringResource(SettingsR.string.feature_settings_impl_top_app_bar_action_icon_description)
     private val brand by composeTestRule.stringResource(SettingsR.string.feature_settings_impl_brand_android)
     private val ok by composeTestRule.stringResource(SettingsR.string.feature_settings_impl_dismiss_dialog_button_text)
+    private val onboardingTitle by composeTestRule.stringResource(OnboardingR.string.feature_onboarding_impl_page_1_title)
 
     @Before
-    fun setup() = hiltRule.inject()
+    fun setup() {
+        hiltRule.inject()
+        // Mark the app onboarding as completed so the tests below start on the main app.
+        runBlocking { userDataRepository.setHasCompletedAppOnboarding(true) }
+    }
+
+    @Test
+    fun firstLaunch_showsOnboarding_skipShowsApp_andOnboardingStaysGoneAfterRecreate() {
+        composeTestRule.apply {
+            // GIVEN a first launch, where the onboarding has not been completed
+            runBlocking { userDataRepository.setHasCompletedAppOnboarding(false) }
+            onNodeWithText(onboardingTitle).assertIsDisplayed()
+
+            // WHEN the user skips it
+            onNodeWithTag("appOnboarding:skip").performClick()
+
+            // THEN the app shows For You
+            onNodeWithText(forYou).assertIsSelected()
+
+            // AND the onboarding does not come back after the activity is recreated
+            activityRule.scenario.recreate()
+            onNodeWithText(onboardingTitle).assertDoesNotExist()
+            onNodeWithText(forYou).assertIsSelected()
+        }
+    }
 
     @Test
     fun firstScreen_isForYou() {
