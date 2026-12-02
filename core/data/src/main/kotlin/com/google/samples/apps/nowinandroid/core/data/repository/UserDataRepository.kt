@@ -67,4 +67,9 @@ interface UserDataRepository {
      * Sets whether the user has completed the onboarding process.
      */
     suspend fun setShouldHideOnboarding(shouldHideOnboarding: Boolean)
+
+    /**
+     * Sets whether the user has completed (or skipped) the first-launch app onboarding.
+     */
+    suspend fun setHasCompletedAppOnboarding(hasCompletedAppOnboarding: Boolean)
 }

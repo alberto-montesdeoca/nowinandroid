@@ -49,5 +49,9 @@ message UserPreferences {
 
     bool use_dynamic_color = 19;
 
-    // NEXT AVAILABLE ID: 21
+    // Whether the user has completed (or skipped) the first-launch app onboarding. Distinct from
+    // should_hide_onboarding, which tracks the For You topic-selection prompt.
+    bool has_completed_app_onboarding = 21;
+
+    // NEXT AVAILABLE ID: 22
 }

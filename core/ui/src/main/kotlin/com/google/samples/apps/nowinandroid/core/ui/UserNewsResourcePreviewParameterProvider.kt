@@ -50,6 +50,7 @@ object PreviewParameterData {
         darkThemeConfig = DarkThemeConfig.DARK,
         shouldHideOnboarding = true,
         useDynamicColor = false,
+        hasCompletedAppOnboarding = true,
     )
 
     val topics = listOf(

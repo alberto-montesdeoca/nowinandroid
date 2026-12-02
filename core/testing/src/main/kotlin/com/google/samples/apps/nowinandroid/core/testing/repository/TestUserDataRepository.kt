@@ -33,6 +33,7 @@ val emptyUserData = UserData(
     darkThemeConfig = DarkThemeConfig.FOLLOW_SYSTEM,
     useDynamicColor = false,
     shouldHideOnboarding = false,
+    hasCompletedAppOnboarding = false,
 )
 
 class TestUserDataRepository : UserDataRepository {
@@ -109,6 +110,12 @@ class TestUserDataRepository : UserDataRepository {
     override suspend fun setShouldHideOnboarding(shouldHideOnboarding: Boolean) {
         currentUserData.let { current ->
             _userData.tryEmit(current.copy(shouldHideOnboarding = shouldHideOnboarding))
+        }
+    }
+
+    override suspend fun setHasCompletedAppOnboarding(hasCompletedAppOnboarding: Boolean) {
+        currentUserData.let { current ->
+            _userData.tryEmit(current.copy(hasCompletedAppOnboarding = hasCompletedAppOnboarding))
         }
     }
 
