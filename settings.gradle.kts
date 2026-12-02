@@ -42,6 +42,11 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
+plugins {
+    // Allows Gradle to download the JDK required by the Gradle daemon toolchain.
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
 rootProject.name = "nowinandroid"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
